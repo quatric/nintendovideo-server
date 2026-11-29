@@ -34,3 +34,11 @@ Downloaded episodes (`content/`), built containers (`cache*/`), banner/thumbnail
 - **OniOkami666** for their help with this project. Related work: [Nintendo-Video-research-project/Nintendo-Video-test-server](https://github.com/Nintendo-Video-research-project/Nintendo-Video-test-server), an experimental test server for distributing Nintendo Video files.
 - [3dbrew](https://www.3dbrew.org/wiki/SpotPass) for the SpotPass / BOSS container documentation.
 - The archive.org "nintendo-video-moflex-archive" preservation of the episodes that `manage.py fetch` downloads.
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S

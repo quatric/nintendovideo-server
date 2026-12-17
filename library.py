@@ -5,6 +5,7 @@ content/{prefix}/titles.txt                                   "{stem}.boss: Titl
 state.json                                                    current episode per task
 cache/{task}.{since}.boss                                     encrypted container served
 """
+
 import json
 import logging
 import os
@@ -40,8 +41,10 @@ ROTATE_EVERY = timedelta(days=7)
 # episode): release = publish moment, expiration = publish moment + 7 days.
 EXPIRES_AFTER = timedelta(days=7)
 
-NAME_RE = re.compile(r"^(?P<prefix>[A-Z]{3}_MD)(?P<slot>\d)\.(?P<date>\d{4}-\d{2}-\d{2})"
-                     r"\.(?P<a>\d+)\.(?P<b>\d+)$")
+NAME_RE = re.compile(
+    r"^(?P<prefix>[A-Z]{3}_MD)(?P<slot>\d)\.(?P<date>\d{4}-\d{2}-\d{2})"
+    r"\.(?P<a>\d+)\.(?P<b>\d+)$"
+)
 
 _lock = threading.Lock()
 
@@ -101,6 +104,7 @@ def episodes(task: str) -> list[Episode]:
 
 # ── state ────────────────────────────────────────────────────────────────────
 
+
 def load_state() -> dict:
     try:
         return json.loads(STATE_FILE.read_text())
@@ -158,6 +162,7 @@ def tick(now: float | None = None) -> bool:
 
 # ── container cache ──────────────────────────────────────────────────────────
 
+
 def _payload(ep: Episode, since: int) -> bytes:
     rel = datetime.fromtimestamp(since, timezone.utc).replace(tzinfo=None)
     tp = ASSETS / "thumbs" / (ep.stem + ".jpg")  # per-episode keyframe (make_thumbs.py), placeholder as fallback
@@ -166,16 +171,18 @@ def _payload(ep: Episode, since: int) -> bytes:
     banner = (bp if bp.exists() else ASSETS / "banner.jpg").read_bytes()
     vid = f"{ep.prefix[:3]}{ep.slot}{ep.date.replace('-', '')}"
     title = ep.title or f"Nintendo Video {ep.date}"
-    return nvsp.build(nvsp.Payload(
-        video_id="MD" + vid,
-        title=title,
-        description=f"{title}\nOriginally released {ep.date}.",
-        release=rel,
-        expiration=rel + EXPIRES_AFTER,
-        video=ep.path.read_bytes(),
-        thumbnail=thumb,
-        banners=[nvsp.Banner(banner_id="ID" + vid, image=banner)],
-    ))
+    return nvsp.build(
+        nvsp.Payload(
+            video_id="MD" + vid,
+            title=title,
+            description=f"{title}\nOriginally released {ep.date}.",
+            release=rel,
+            expiration=rel + EXPIRES_AFTER,
+            video=ep.path.read_bytes(),
+            thumbnail=thumb,
+            banners=[nvsp.Banner(banner_id="ID" + vid, image=banner)],
+        )
+    )
 
 
 def container_for(task: str) -> Path | None:
@@ -190,11 +197,15 @@ def container_for(task: str) -> Path | None:
         if out.exists():
             return out
         CACHE.mkdir(exist_ok=True)
-        data = boss.encrypt(_payload(ep, since), title_id=REGIONS[ep.prefix],
-                            ns_data_id=ep.slot,
-                            version=int(datetime.fromtimestamp(since, timezone.utc).strftime("%Y%m%d%H"))
-                            + list(REGIONS).index(ep.prefix) * len(SLOTS) + (ep.slot - 1),
-                            timestamp=since)
+        data = boss.encrypt(
+            _payload(ep, since),
+            title_id=REGIONS[ep.prefix],
+            ns_data_id=ep.slot,
+            version=int(datetime.fromtimestamp(since, timezone.utc).strftime("%Y%m%d%H"))
+            + list(REGIONS).index(ep.prefix) * len(SLOTS)
+            + (ep.slot - 1),
+            timestamp=since,
+        )
         tmp = out.with_suffix(".tmp")
         tmp.write_bytes(data)
         os.replace(tmp, out)

@@ -7,6 +7,7 @@ Handles, regardless of Host header:
   .../{PREFIX}{N}  (e.g. ESE_MD1)    BOSS container for that task (Range supported)
   POST anything, /                   200 OK (reports, log uploads, auto-connect)
 """
+
 import argparse
 import logging
 import re
@@ -31,13 +32,15 @@ def policylist() -> bytes:
     for title_id, tasks in by_title.items():
         out.append(f'    <title id="{title_id:016X}">')
         for prio, task in enumerate(tasks, 1):
-            out += [f'        <task id="{task}">',
-                    f"            <url>{PUBLIC_URL}/1/1/1/{task}</url>",
-                    "            <interval>1</interval>",
-                    "            <retry_interval>10</retry_interval>",
-                    f"            <priority>{(prio - 1) % len(library.SLOTS) + 1}</priority>",
-                    "            <opt_out>false</opt_out>",
-                    "        </task>"]
+            out += [
+                f'        <task id="{task}">',
+                f"            <url>{PUBLIC_URL}/1/1/1/{task}</url>",
+                "            <interval>1</interval>",
+                "            <retry_interval>10</retry_interval>",
+                f"            <priority>{(prio - 1) % len(library.SLOTS) + 1}</priority>",
+                "            <opt_out>false</opt_out>",
+                "        </task>",
+            ]
         out.append("    </title>")
     out.append("</policylist>")
     return ("\n".join(out) + "\n").encode()
@@ -58,8 +61,16 @@ class Handler(BaseHTTPRequestHandler):
         ok = super().parse_request()
         if ok:
             h = self.headers
-            log.info("<- %s %s %s host=%s ua=%r range=%s len=%s", self._client(), self.command, self.path,
-                     h.get("Host", "-"), h.get("User-Agent", "-"), h.get("Range", "-"), h.get("Content-Length", "-"))
+            log.info(
+                "<- %s %s %s host=%s ua=%r range=%s len=%s",
+                self._client(),
+                self.command,
+                self.path,
+                h.get("Host", "-"),
+                h.get("User-Agent", "-"),
+                h.get("Range", "-"),
+                h.get("Content-Length", "-"),
+            )
         return ok
 
     def log_message(self, fmt, *args):
@@ -148,8 +159,14 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
                     sent += len(chunk)
         finally:
-            log.info("%s %s: sent %d/%d bytes to %s", "done" if sent == length else "ABORTED",
-                     task, sent, length, self._client())
+            log.info(
+                "%s %s: sent %d/%d bytes to %s",
+                "done" if sent == length else "ABORTED",
+                task,
+                sent,
+                length,
+                self._client(),
+            )
 
 
 def rotator(stop: threading.Event):

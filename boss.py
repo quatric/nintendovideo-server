@@ -6,6 +6,7 @@ Layout, all big-endian (https://www.3dbrew.org/wiki/SpotPass#Content_Container):
   0x15A payload content header (0x13C)
   0x296 payload
 """
+
 import hashlib
 import os
 import secrets
@@ -44,6 +45,7 @@ def boss_key() -> bytes:
         _key_cache = key
     return _key_cache
 
+
 OUTER_SIZE = 0x28
 CONTENT_HEADER_SIZE = 0x132
 PAYLOAD_HEADER_SIZE = 0x13C
@@ -58,8 +60,9 @@ def _ctr(iv12: bytes, data: bytes) -> bytes:
     return AES.new(boss_key(), AES.MODE_CTR, nonce=b"", initial_value=iv).encrypt(data)
 
 
-def encrypt(payload: bytes, *, title_id: int, ns_data_id: int, version: int,
-            timestamp: int, datatype: int = DATATYPE_NV) -> bytes:
+def encrypt(
+    payload: bytes, *, title_id: int, ns_data_id: int, version: int, timestamp: int, datatype: int = DATATYPE_NV
+) -> bytes:
     """Wrap an already-built NVSP payload in an encrypted BOSS container.
 
     `timestamp` (unix seconds) goes in the outer header's release field; BOSS
@@ -76,8 +79,7 @@ def encrypt(payload: bytes, *, title_id: int, ns_data_id: int, version: int,
 
     iv = secrets.token_bytes(12)
     body = content_header + payload_header + payload
-    outer = struct.pack(">4sIIQHHHH12s", b"boss", 0x10001, OUTER_SIZE + len(body),
-                        timestamp, 1, 0, 2, 2, iv)
+    outer = struct.pack(">4sIIQHHHH12s", b"boss", 0x10001, OUTER_SIZE + len(body), timestamp, 1, 0, 2, 2, iv)
     return outer + _ctr(iv, body)
 
 
@@ -89,4 +91,4 @@ def decrypt(data: bytes) -> bytes:
 
 
 def extract_payload(data: bytes) -> bytes:
-    return decrypt(data)[CONTENT_HEADER_SIZE + PAYLOAD_HEADER_SIZE:]
+    return decrypt(data)[CONTENT_HEADER_SIZE + PAYLOAD_HEADER_SIZE :]

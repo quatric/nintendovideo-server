@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Nintendo Video content management.
 
-  fetch [--regions ...] [--workers N]   download MOFLEX + titles from archive.org
-  import-boss DIR                      recover MOFLEX from old-style .boss files (removes them)
-  status                               show what each task is serving
-  rotate [TASK]                        advance TASK (or all) to the next episode now
-  set TASK FILE                        pin TASK to a specific .moflex file name
-  verify TASK                          decrypt and parse the container being served
+fetch [--regions ...] [--workers N]   download MOFLEX + titles from archive.org
+import-boss DIR                      recover MOFLEX from old-style .boss files (removes them)
+status                               show what each task is serving
+rotate [TASK]                        advance TASK (or all) to the next episode now
+set TASK FILE                        pin TASK to a specific .moflex file name
+verify TASK                          decrypt and parse the container being served
 """
+
 import argparse
 import concurrent.futures
 import logging
@@ -100,8 +101,7 @@ def status(args):
         eps = library.episodes(task)
         ep = library.current(state, task)
         since = time.strftime("%Y-%m-%d %H:%M", time.gmtime(state[task]["since"])) if ep else "-"
-        print(f"{task}: {len(eps):3d} eps  since {since}  {ep.path.name if ep else '(none)'}  "
-              f"{ep.title if ep else ''}")
+        print(f"{task}: {len(eps):3d} eps  since {since}  {ep.path.name if ep else '(none)'}  {ep.title if ep else ''}")
 
 
 def rotate(args):
@@ -129,9 +129,11 @@ def verify(args):
     if not f:
         sys.exit("no content")
     p = nvsp.parse(boss.extract_payload(f.read_bytes()))
-    print(f"{f.name}: id={p.video_id} title={p.title!r} release={p.release} expires={p.expiration} "
-          f"video={len(p.video)} magic_ok={p.video[:2] == MOFLEX_MAGIC} thumb={len(p.thumbnail)} "
-          f"banners={len(p.banners)}")
+    print(
+        f"{f.name}: id={p.video_id} title={p.title!r} release={p.release} expires={p.expiration} "
+        f"video={len(p.video)} magic_ok={p.video[:2] == MOFLEX_MAGIC} thumb={len(p.thumbnail)} "
+        f"banners={len(p.banners)}"
+    )
 
 
 def main():

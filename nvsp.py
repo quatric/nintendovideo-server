@@ -13,6 +13,7 @@
 Verified against a retail-derived container (round-trips byte for byte apart
 from strings that filled their field without a terminator).
 """
+
 import struct
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -34,9 +35,9 @@ def _str(s: str, size: int, enc: str) -> bytes:
 
 
 def _read_str(data: bytes, off: int, size: int, enc: str) -> str:
-    raw = data[off:off + size]
+    raw = data[off : off + size]
     if enc.startswith("utf-16"):
-        end = next((i for i in range(0, size, 2) if raw[i:i + 2] == b"\x00\x00"), size)
+        end = next((i for i in range(0, size, 2) if raw[i : i + 2] == b"\x00\x00"), size)
     else:
         end = raw.find(b"\x00") if b"\x00" in raw else size
     return raw[:end].decode(enc, errors="replace")
@@ -124,13 +125,24 @@ def parse(data: bytes) -> Payload:
     banners = []
     for bo in offsets:
         img_len = struct.unpack_from("<I", data, bo + 0x168)[0]
-        banners.append(Banner(
-            banner_id=_read_str(data, bo + 4, 0x20, "ascii"),
-            time_priority=data[bo + 0x34:bo + 0x3C],
-            url=_read_str(data, bo + 0x3C, 0x100, "ascii"),
-            color=data[bo + 0x13C:bo + 0x140],
-            text=_read_str(data, bo + 0x140, 0x28, "utf-16-le"),
-            image=data[bo + 0x16C:bo + 0x16C + img_len],
-        ))
-    return Payload(video_id, title, description, release, expiration,
-                   data[vo:vo + video_len], data[mv_end:mv_end + thumb_len], banners, age)
+        banners.append(
+            Banner(
+                banner_id=_read_str(data, bo + 4, 0x20, "ascii"),
+                time_priority=data[bo + 0x34 : bo + 0x3C],
+                url=_read_str(data, bo + 0x3C, 0x100, "ascii"),
+                color=data[bo + 0x13C : bo + 0x140],
+                text=_read_str(data, bo + 0x140, 0x28, "utf-16-le"),
+                image=data[bo + 0x16C : bo + 0x16C + img_len],
+            )
+        )
+    return Payload(
+        video_id,
+        title,
+        description,
+        release,
+        expiration,
+        data[vo : vo + video_len],
+        data[mv_end : mv_end + thumb_len],
+        banners,
+        age,
+    )
